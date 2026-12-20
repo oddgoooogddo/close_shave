@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#f5eae2" />
+  <title>CLOSE SHAVE — Tactile Organic Grooming</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="gl-canvas" aria-label="Interactive 3D organic shaving sculpture"></canvas>
+
+  <!-- TOP HUD -->
+  <header class="hud-top">
+    <button id="levels-btn" class="hud-pill level-pill" type="button" title="Choose sculpture">
+      <span id="level-name" class="level-name">01 · The Peach</span>
+      <span id="level-tag" class="level-tag">Firm · Fine Fuzz</span>
+    </button>
+
+    <div class="hud-pill stats-pill">
+      <div class="score-row">
+        <span class="score-label">SCORE</span>
+        <span id="score-val" class="score-val">0</span>
+        <span id="combo-badge" class="combo-badge">×2</span>
+      </div>
+      <div class="progress-row">
+        <div class="progress-track">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+        <span id="progress-pct" class="progress-pct">0%</span>
+      </div>
+    </div>
+
+    <div class="hud-actions">
+      <button id="restart-btn" class="icon-btn" type="button" title="Reset sculpture" aria-label="Reset sculpture">↺</button>
+      <button id="mute-btn" class="icon-btn" type="button" title="Toggle sound" aria-label="Toggle sound" aria-pressed="false">🔊</button>
+    </div>
+  </header>
+
+  <div id="hint-pill" class="hint-pill">Avoid the glowing bare crest at the top cleft.</div>
+
+  <!-- FLOATING FEEDBACK TOASTS -->
+  <div id="toast-layer" class="toast-layer" aria-live="polite"></div>
+
+  <!-- DUAL CONTROL DOCK (TWO THUMB MULTI-TOUCH + CENTER FOAM/RINSE KIT) -->
+  <div class="control-dock">
+    <!-- Control Point 1: Rotate Trackball -->
+    <div class="pad-group pad-left">
+      <div id="rotate-pad" class="touch-pad rotate-pad" role="slider" aria-label="Rotate sculpture">
+        <div class="pad-ring"></div>
+        <div class="pad-cross"></div>
+        <div id="rotate-puck" class="pad-puck rotate-puck">
+          <span class="puck-icon">⟳</span>
+        </div>
+      </div>
+      <span class="pad-label">ROTATE</span>
+    </div>
+
+    <!-- Center Grooming Kit: Shave Foam Lather & Water Rinse/Flick -->
+    <div class="groom-kit">
+      <button id="foam-btn" class="kit-btn foam-btn" type="button" title="Apply creamy shave foam & water (F)">
+        <div id="foam-fill" class="foam-fill"></div>
+        <span class="kit-icon">🫧</span>
+        <span class="kit-text">FOAM</span>
+      </button>
+
+      <button id="rinse-btn" class="kit-btn rinse-btn" type="button" title="Water mist & flick clogged hair off blades (R)">
+        <div id="clog-fill" class="clog-fill"></div>
+        <span class="kit-icon">💦</span>
+        <span class="kit-text">RINSE</span>
+      </button>
+    </div>
+
+    <!-- Control Point 2: Razor Glide + Variable Blade Width (S / M / L) -->
+    <div class="pad-group pad-right">
+      <div class="width-switcher" role="group" aria-label="Razor blade width">
+        <button class="width-btn" data-size="0" type="button" title="Detail Blade (1)" aria-pressed="false">
+          <span class="width-bar w-s"></span>
+          <span>S</span>
+        </button>
+        <button class="width-btn is-active" data-size="1" type="button" title="Classic Blade (2)" aria-pressed="true">
+          <span class="width-bar w-m"></span>
+          <span>M</span>
+        </button>
+        <button class="width-btn" data-size="2" type="button" title="Wide Sweep (3)" aria-pressed="false">
+          <span class="width-bar w-l"></span>
+          <span>L</span>
+        </button>
+      </div>
+      <div id="razor-pad" class="touch-pad razor-pad" role="slider" aria-label="Aim and pull razor">
+        <div class="pad-ring"></div>
+        <div class="pad-cross"></div>
+        <div id="razor-puck" class="pad-puck razor-puck">
+          <span class="puck-icon">🪒</span>
+        </div>
+      </div>
+      <span class="pad-label">RAZOR <small>aim · pull</small></span>
+    </div>
+  </div>
+
+  <!-- INTRO OVERLAY -->
+  <div id="intro-overlay" class="modal-backdrop">
+    <div class="modal-card intro-card">
+      <div class="eyebrow">FLESH WEEK · INTERACTIVE 06</div>
+      <h1>CLOSE SHAVE</h1>
+      <p class="intro-copy">
+        Sculptural organic grooming. Rotate each wobbly form, shave cleanly with the hair grain, and steer clear of glossy sensitive domes.
+      </p>
+      <div class="guide-grid">
+        <div class="guide-item">
+          <span class="guide-icon">⟳</span>
+          <div>
+            <strong>Rotate</strong>
+            <span>Left pad or drag blob to orbit (spin gently on soft forms!).</span>
+          </div>
+        </div>
+        <div class="guide-item">
+          <span class="guide-icon">🪒</span>
+          <div>
+            <strong>Razor</strong>
+            <span>Right pad (or right-drag): touch to hover, pull smoothly to shave. Hold steady while rotating to lathe-shave!</span>
+          </div>
+        </div>
+        <div class="guide-item">
+          <span class="guide-icon">🫧</span>
+          <div>
+            <strong>Foam &amp; Water</strong>
+            <span>Tap <strong>FOAM</strong> (F) to coat with silky lather that cuts burn &amp; softens coarse curls; <strong>RINSE</strong> (R) mists water &amp; clears blade clog.</span>
+          </div>
+        </div>
+        <div class="guide-item">
+          <span class="guide-icon">🧻</span>
+          <div>
+            <strong>Zero Blood</strong>
+            <span>Dry sloppy strokes leave pink goosebump razor burn; nicking a glossy dome slaps on a tiny square of toilet paper.</span>
+          </div>
+        </div>
+      </div>
+      <button id="start-btn" class="primary-btn" type="button">Start Grooming</button>
+    </div>
+  </div>
+
+  <!-- LEVEL GALLERY DRAWER -->
+  <div id="level-drawer" class="modal-backdrop is-hidden">
+    <div class="modal-card drawer-card">
+      <div class="drawer-head">
+        <div>
+          <div class="eyebrow">SCULPTURE COLLECTION</div>
+          <h2>Choose a Form</h2>
+        </div>
+        <button id="drawer-close" class="icon-btn" type="button" aria-label="Close">✕</button>
+      </div>
+      <div id="level-grid" class="level-grid"></div>
+    </div>
+  </div>
+
+  <!-- LEVEL COMPLETE OVERLAY -->
+  <div id="result-overlay" class="modal-backdrop is-hidden">
+    <div class="modal-card result-card">
+      <div class="eyebrow">SCULPTURE GROOMED</div>
+      <h2 id="result-title">Silky Smooth</h2>
+      <div id="result-stars" class="result-stars">★★★</div>
+      <div class="result-metrics">
+        <div class="metric">
+          <span class="metric-label">Score</span>
+          <strong id="result-score">0</strong>
+        </div>
+        <div class="metric">
+          <span class="metric-label">Shaved</span>
+          <strong id="result-clean">95%</strong>
+        </div>
+        <div class="metric">
+          <span class="metric-label">Nicks</span>
+          <strong id="result-nicks">0 tissues</strong>
+        </div>
+        <div class="metric">
+          <span class="metric-label">Razor Burn</span>
+          <strong id="result-burn">None</strong>
+        </div>
+      </div>
+      <div class="result-actions">
+        <button id="result-replay" class="secondary-btn" type="button">Replay</button>
+        <button id="result-next" class="primary-btn" type="button">Next Sculpture</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
